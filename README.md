@@ -3,12 +3,16 @@
 Plataforma independiente de DeltaX-AR para Panamá 2027. Interfaz bilingüe español/inglés, identidad visual negro y amarillo de DeltaX-AR V18.
 
 ## Primera versión
-- Panel de concentración en ppm y masa estimada de CO₂ en toneladas.
+- Panel de concentración en ppm y masa estimada de CO₂ en kilogramos.
 - Geometría, volumen y ocupación configurables; visualización hexagonal ilustrativa.
 - Historial, registro manual y exportación CSV.
 - Estimación independiente de ocupación cuando se conoce la ventilación.
 
 ## Alcance técnico
-La demostración utiliza datos simulados o manuales. La integración SCD41 → Android → T1000-E → LoRa → Heltec → computadora y la reconstrucción automática desde fotografías todavía no están implementadas. La masa ambiental estimada no es una huella de emisiones ni equivale a créditos de carbono. El mapa no representa mediciones espaciales reales.
+Solo la geometría y distribución del área de ejemplo son ilustrativas. Las lecturas de CO₂ se ingresan manualmente desde el sensor; no se precargan valores ficticios. La integración SCD41 → Android → T1000-E → LoRa → Heltec → computadora y la reconstrucción automática desde fotografías todavía no están implementadas. La masa ambiental estimada no es una huella de emisiones ni equivale a créditos de carbono. El mapa no representa mediciones espaciales reales.
 
 Abrir `index.html` localmente en un navegador. No se publica el repositorio ni se modifica DeltaX-AR.
+
+## Referencia de las bandas visuales
+Autoridad del Canal de Panamá, norma 1410SAL208, Anexo C, revisión 11 (2018): 1.000 ppm (8 h). https://pancanal.com/wp-content/uploads/2019/07/1410SAL208-c.pdf
+La comparación instantánea es orientativa; no constituye evaluación normativa de ocho horas. La banda en kg es una equivalencia calculada con el volumen, temperatura y presión, no un límite independiente de la norma.
