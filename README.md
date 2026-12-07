@@ -20,3 +20,5 @@ La comparación instantánea es orientativa; no constituye evaluación normativa
 ## Importación de mediciones
 
 Sirve el directorio con `python3 -m http.server 8151` y abre `http://localhost:8151`. Configura la geometría correspondiente al lugar medido antes de importar. En Medición y registro, elige el país y carga un CSV exportado de tu sistema de captura con `timestamp,co2_ppm,temperature_c,pressure_hpa`. Usa fecha ISO 8601 con zona horaria, °C y hPa. Guarda la sesión para conservar el historial local. La importación usa el volumen configurado para calcular la masa de cada lectura.
+
+Desde localhost o HTTPS, descarga la ficha JSON del último lote para conservar el identificador de sensor declarado, país, volumen usado, huella SHA-256 del CSV original y conteos de importación.
