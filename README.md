@@ -16,3 +16,7 @@ Abrir `index.html` localmente en un navegador. No se publica el repositorio ni s
 ## Referencia de las bandas visuales
 Autoridad del Canal de Panamá, norma 1410SAL208, Anexo C, revisión 11 (2018): 1.000 ppm (8 h). https://pancanal.com/wp-content/uploads/2019/07/1410SAL208-c.pdf
 La comparación instantánea es orientativa; no constituye evaluación normativa de ocho horas. La banda en kg es una equivalencia calculada con el volumen, temperatura y presión, no un límite independiente de la norma.
+
+## Importación de mediciones
+
+Sirve el directorio con `python3 -m http.server 8151` y abre `http://localhost:8151`. Configura la geometría correspondiente al lugar medido antes de importar. En Medición y registro, elige el país y carga un CSV exportado de tu sistema de captura con `timestamp,co2_ppm,temperature_c,pressure_hpa`. Usa fecha ISO 8601 con zona horaria, °C y hPa. Guarda la sesión para conservar el historial local. La importación usa el volumen configurado para calcular la masa de cada lectura.
