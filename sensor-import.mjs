@@ -27,6 +27,16 @@ receipt.addEventListener('click', () => {
 const message = document.querySelector('#recmsg');
 const required = ['timestamp', 'co2_ppm', 'temperature_c', 'pressure_hpa'];
 
+function parseTimestamp(value, index) {
+    const parts = /^(\d{4}-\d\d-\d\d)T([01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d{1,3})?(?:Z|[+-]\d\d:\d\d)$/.exec(value);
+    const time = parts ? Date.parse(value) : NaN;
+    const calendar = parts ? new Date(parts[1] + 'T00:00:00Z') : null;
+    if (!Number.isFinite(time) || calendar.toISOString().slice(0, 10) !== parts[1]) {
+        throw new Error('Fecha inválida / Invalid date · ' + (index + 1));
+    }
+    return time;
+}
+
 button.addEventListener('click', async () => {
     button.disabled = true;
     clearReceipt();
@@ -51,17 +61,15 @@ button.addEventListener('click', async () => {
         if (!(volume > 0)) throw new Error('Configura el volumen / Configure the volume');
         const source = 'CSV-' + site;
         const entries = parseCsv(content, required).map((row, i) => {
-            const time = Date.parse(row.timestamp);
-            if (!/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,3})?(?:Z|[+-]\d\d:\d\d)$/.test(row.timestamp) ||
-                !Number.isFinite(time)) throw new Error('Fecha inválida / Invalid date · ' + (i + 1));
+            const time = parseTimestamp(row.timestamp, i);
             const ppm = number(row, 'co2_ppm', i, { max: 1e6 });
             const temp = number(row, 'temperature_c', i, { min: -273.14 });
             const pressure = number(row, 'pressure_hpa', i, { min: 1 });
             const eq = mass(ppm, temp, pressure, volume);
             if (!Number.isFinite(eq)) throw new Error('Masa fuera de rango / Mass out of range');
-            return { time, ppm, eq, temp, pressure, source };
+            return { time, ppm, eq, temp, pressure, source, sensor: sensor || null, inputHash: hash };
         });
-        const key = record => JSON.stringify([record.time, record.ppm, record.temp, record.pressure, record.source]);
+        const key = record => JSON.stringify([record.time, record.ppm, record.temp, record.pressure, record.source, record.sensor ?? null]);
         const seen = new Set(records.map(key));
         const fresh = entries.filter(record => {
             const identity = key(record);
