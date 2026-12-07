@@ -24,3 +24,7 @@ Sirve el directorio con `python3 -m http.server 8151` y abre `http://localhost:8
 Desde localhost o HTTPS, descarga la ficha JSON del último lote para conservar el identificador de sensor declarado, país, volumen usado, huella SHA-256 del CSV original y conteos de importación.
 
 Indica la referencia del sensor para distinguir lotes de instrumentos distintos aunque coincidan sus lecturas. Al guardar la sesión se conserva la referencia y la huella de origen de cada lectura importada. El formato de exportación CSV permanece compatible.
+
+## Captura UART local (Winsen MH-Z)
+
+Se añadió un lector de solo lectura `capture_mhz_uart.py`, candidato para MH-Z1911A con adaptador USB-TTL. Requiere confirmar cableado, alimentación, niveles lógicos, variante y protocolo del equipo físico antes de conectar. No envía comandos de calibración. Con `pyserial` instalado, captura tramas válidas a CSV compatible con la importación existente; temperatura y presión son parámetros externos declarados, no mediciones de este adaptador. La captura no se integra todavía en tiempo real con la pantalla. Fuente: https://www.winsentech.com/Infrared_Carbon_Dioxide%28CO2%29_Sensor_MH-Z1911A.html. Pruebas controladas: `python -m unittest discover -s tests -p test_uart.py`. Pendiente probar con sensor físico y verificar importación y visualización. No se declara terminado.
