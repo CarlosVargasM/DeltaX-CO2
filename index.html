@@ -12,7 +12,7 @@ header h1{font-size:clamp(18px,2.1vw,28px)}header small{line-height:1.35;display
 
 <p id="usbLast" hidden>Sin lectura USB</p><div class="hero"><div><small>CO₂ ambiental</small><strong id="reading">—</strong><span class="unit">ppm</span><div class="refband"><i class="refmark" id="ppmMark" hidden></i></div><div class="refstate" id="ppmState">Sin datos</div><small id="updated">—</small><div class="acc-value">Acumulado: <b id="accPpm">—</b> ppm</div></div><div><small>CO₂ en kilogramos</small><strong id="credit">—</strong><span class="unit">kg CO₂</span><div class="refband"><i class="refmark" id="kgMark" hidden></i></div><div class="refstate" id="kgState">Sin datos</div><div class="acc-value">Acumulado: <b id="accKg">—</b> kg</div></div><div><small>CO₂ en toneladas</small><strong id="tonnes">—</strong><span class="unit">tCO₂</span><div class="refband"><i class="refmark" id="tMark" hidden></i></div><div class="refstate" id="tState">Sin datos</div><div class="acc-value">Acumulado: <b id="accT">—</b> tCO₂</div></div></div>
 <div class="layout"><div class="panel"><h2>Mapa / Map</h2><svg id="plan" viewBox="0 0 640 420" role="img" aria-label="Room layout"></svg><div id="legend"><div class="legend"></div><div class="legend-labels"><span>Menor / Lower</span><span>Mayor / Higher</span></div></div><div class="metrics"><div class="metric"><label for="areaEdit">Superficie / Area (m²)</label><input id="areaEdit" type="number" min="0.01" step="0.01" value="80"></div><div class="metric"><label for="heightEdit">Altura / Height (m)</label><input id="heightEdit" type="number" min="0.01" step="0.01" value="2.15"></div><div class="metric"><small>Volumen / Volume</small><b id="vol">172 m³</b></div><div class="metric"><label for="peopleEdit">Personas / People</label><input id="peopleEdit" type="number" min="0" step="1" value="3"></div></div><small id="roomMsg" role="status"></small></div><div class="panel"><h2>CO₂ en tiempo real / Live CO₂</h2><svg id="chart" viewBox="0 0 360 210"></svg><small>ppm · Últimas 60 lecturas · Escala automática</small></div></div>
-<div class="compactbar bottom-controls"><span id="eventStatus" class="event-status"></span><span style="flex:1"></span><label for="period">Período acumulado</label><select id="period"><option value="test" selected>Prueba actual</option><option value="today">Hoy</option><option value="all">Evento completo</option><option value="0">Día 1</option><option value="1">Día 2</option><option value="2">Día 3</option><option value="3">Día 4</option><option value="4">Día 5</option></select><button id="eventExport">Exportar evento</button><button id="testExport">Exportar prueba</button><button id="full">Exhibición</button></div><details class="secondary setup" id="settings"><summary>Configuración</summary><details><summary>Evento · cinco días</summary><div class="toolbar"><label>Primer día <input id="eventDate" type="date"></label><label>Cierre diario <select id="eventEnd"><option value="18">18:00</option><option value="17">17:00</option></select></label><label>Zona horaria <select id="eventTZ"><option value="America/Panama">Panamá</option><option value="America/Santiago">Chile</option></select></label><button id="eventSave">Guardar evento</button></div><small>09:00 de inicio. Se guardan promedios por minuto de datos USB reales. Los acumulados suman solo los aumentos positivos entre lecturas USB consecutivas (aproximadamente cada 3 s). Las caídas no restan; se consolidan por minuto. El acumulado ppm es la suma de incrementos, no concentración ni exposición. Para kg y tCO₂ se requieren condiciones de cálculo iguales. No son emisiones totales. Las pérdidas por desconexión quedan sin medir. Las barras usan la concentración instantánea: &lt;800 Bueno; 800–1000 Moderado; &gt;1000 Elevado (orientativo, no evaluación de 8 h). El CO₂ en kg y toneladas se estima con superficie × altura, temperatura y presión. No se suman masas completas repetidas. Fuera del horario del evento se registra una prueba separada. Los registros de versiones anteriores se conservan y exportan identificados con su método; sus aumentos no se mezclan con el acumulado nuevo.</small><p id="storeStatus" role="status"></p><div class="scroll"><table><thead><tr><th>Jornada</th><th>Minutos registrados</th><th>Aumentos ppm</th><th>Aumentos kg</th><th>Aumentos tCO₂</th></tr></thead><tbody id="eventRows"></tbody></table></div></details><details><summary>01 · Configuración del área / Area setup</summary><small>Superficie, altura y personas se editan directamente debajo del mapa. El volumen se calcula automáticamente. La forma rectangular es esquemática; no indica posiciones reales de personas o mobiliario.</small></details>
+<div class="compactbar bottom-controls"><span id="eventStatus" class="event-status"></span><span style="flex:1"></span><label for="period">Período acumulado</label><select id="period"><option value="test" selected>Prueba actual</option><option value="today">Hoy</option><option value="all">Evento completo</option><option value="0">Día 1</option><option value="1">Día 2</option><option value="2">Día 3</option><option value="3">Día 4</option><option value="4">Día 5</option></select><button id="eventExport">Exportar evento</button><button id="testExport">Exportar prueba</button><button id="full">Exhibición</button></div><details class="secondary setup" id="settings"><summary>Configuración</summary><details><summary>Evento · cinco días</summary><div class="toolbar"><label>Primer día <input id="eventDate" type="date"></label><label>Cierre diario <select id="eventEnd"><option value="18">18:00</option><option value="17">17:00</option></select></label><label>Zona horaria <select id="eventTZ"><option value="America/Panama">Panamá</option><option value="America/Santiago">Chile</option></select></label><button id="eventSave">Guardar evento</button></div><small>09:00 de inicio. Se guardan promedios por minuto de datos USB reales. Los acumulados se actualizan una vez por minuto: suman solo la diferencia positiva entre los promedios de dos minutos consecutivos completos. Las caídas no restan. El acumulado ppm es la suma de incrementos, no concentración ni exposición. Para kg y tCO₂ se requieren condiciones de cálculo iguales. No son emisiones totales. Las pérdidas por desconexión quedan sin medir. Las barras usan la concentración instantánea: &lt;800 Bueno; 800–1000 Moderado; &gt;1000 Elevado (orientativo, no evaluación de 8 h). El CO₂ en kg y toneladas se estima con superficie × altura, temperatura y presión. No se suman masas completas repetidas. Fuera del horario del evento se registra una prueba separada. Los registros anteriores conservan sus promedios y sus incrementos originales; los acumulados se recalculan con la misma regla por minuto cuando existen datos comparables.</small><p id="storeStatus" role="status"></p><div class="scroll"><table><thead><tr><th>Jornada</th><th>Minutos registrados</th><th>Aumentos ppm</th><th>Aumentos kg</th><th>Aumentos tCO₂</th></tr></thead><tbody id="eventRows"></tbody></table></div></details><details><summary>01 · Configuración del área / Area setup</summary><small>Superficie, altura y personas se editan directamente debajo del mapa. El volumen se calcula automáticamente. La forma rectangular es esquemática; no indica posiciones reales de personas o mobiliario.</small></details>
 <details><summary>02 · Medición y registro / Measurement and log</summary><p class="muted">Lecturas USB automáticas o entrada manual. La masa USB solo se estima con un área real configurada, temperatura y presión válidas. / Automatic USB or manual input; USB mass requires actual room geometry and valid temperature/pressure.</p><div class="toolbar"><label>CO₂ (ppm)<br><input id="ppm" type="number" min="0" max="1000000"></label><label>T (°C)<br><input id="temp" type="number" value="25"></label><label>P (hPa)<br><input id="pressure" type="number" value="1013.25" min="1"></label><button id="record">Registrar / Record</button><button id="csv">Exportar CSV / Export CSV</button></div><div class="scroll"><table><thead><tr><th>Hora / Time</th><th>ppm</th><th>Kilogramos / Kilograms</th><th>Origen / Source</th></tr></thead><tbody id="log"></tbody></table></div><small>Últimos 250 registros visibles; CSV de sesión: hasta 2.000 lecturas USB recientes. Para los cinco días utiliza Exportar evento (registro por minuto).</small><p id="recmsg" class="warning"></p></details>
 <details><summary>03 · Estimación independiente de ocupación por CO₂ / Independent CO₂ occupancy estimate</summary><p class="muted">Solo con ventilación conocida, CO₂ exterior y condiciones aproximadamente estables. / Requires known outdoor airflow, outdoor CO₂ and approximate steady state.</p><div class="toolbar"><label>Ventilación / Airflow (m³/h)<br><input id="flow" type="number" min="0"></label><label>CO₂ exterior / Outdoor (ppm)<br><input id="outside" type="number" min="0"></label><label>Emisión / Emission (L/h/person)<br><input id="emission" type="number" value="18" min="0.1"></label><button id="estimate">Estimar / Estimate</button></div><b id="est">—</b></details><p class="warning">Masa estimada con aire bien mezclado. El color de los hexágonos representa una lectura ambiental común, no mediciones independientes por zona. Fuente técnica de la escala: <a style="color:#f6d64c" href="https://pancanal.com/wp-content/uploads/2019/07/1410SAL208-c.pdf" target="_blank" rel="noopener">ACP 1410SAL208, Anexo C (2018), 1.000 ppm (8 h)</a>; banda amarilla de aviso configurada en 800 ppm.</p></details></main><script>
 'use strict';const $=id=>document.getElementById(id),v=id=>$(id).value.trim()===''?NaN:Number($(id).value),f=(n,d=2)=>Number.isFinite(n)?n.toLocaleString('es-CL',{maximumFractionDigits:d}):'—';function makeRoom(a,h,n){const w=Math.sqrt(a*1.25),d=a/w;return {a,h,people:n,p:[[0,0],[w,0],[w,d],[0,d]],t:[],s:null,schema:2}}let room=makeRoom(80,2.15,3),records=[],sample=false;const area=()=>room.a,vol=()=>area()*room.h;function mass(ppm,t,p,volume){return ppm*1e-6*(p*100)*volume/(8.314462618*(t+273.15))*.0440095/1000}function form(){$('areaEdit').value=String(room.a);$('heightEdit').value=String(room.h);$('peopleEdit').value=String(room.people)}
@@ -86,7 +86,7 @@ async function connectUSB(){
   port=await navigator.serial.requestPort();
   await port.open({baudRate:115200});
   opened=true;
-  lastAccumReading=null;const session={port,reader:null,stopping:false};
+  const session={port,reader:null,stopping:false};
   usbSession=session;usbLastAt=0;
   usbState('Conectado; esperando lecturas / Connected; waiting for readings');
   usbBusy=false;usbButtons();
@@ -112,13 +112,13 @@ async function connectUSB(){
  }finally{
   if(usbSession?.reader){try{usbSession.reader.releaseLock()}catch{}}
   if(opened){try{await port.close()}catch{}}
-  lastAccumReading=null;usbSession=null;usbBusy=false;usbButtons();
+  usbSession=null;usbBusy=false;usbButtons();
  }
 }
 $('usbConnect').onclick=connectUSB;
 $('usbDisconnect').onclick=async()=>{
  const session=usbSession;if(!session)return;
- session.stopping=true;lastAccumReading=null;usbButtons();
+ session.stopping=true;usbButtons();
  try{await session.reader?.cancel()}catch{}
 };
 if(!('serial' in navigator))usbState('Web Serial no disponible: abre el archivo en Chrome o Edge de escritorio / Web Serial unavailable');
@@ -128,14 +128,25 @@ setInterval(()=>{if(usbSession&&!usbSession.stopping&&usbLastAt&&Date.now()-usbL
 
 function dateAt(ms,tz){const p=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(ms).map(x=>[x.type,x.value]));return {date:p.year+'-'+p.month+'-'+p.day,hour:Number(p.hour),minute:Number(p.minute)}}
 function eventSlot(ms,c){if(!c?.date)return null;const p=dateAt(ms,c.tz),day=(Date.parse(p.date+'T00:00:00Z')-Date.parse(c.date+'T00:00:00Z'))/86400000;if(day<0||day>=5||!Number.isInteger(day)||p.hour<9||p.hour>=c.end)return null;return {day,key:Math.floor(ms/60000)}}
+function minuteDifference(row,previous){
+ const comparable=!!previous&&row.day===previous.day&&row.key===previous.key+1&&row.n>=3&&previous.n>=3&&Number.isFinite(row.ppm)&&Number.isFinite(previous.ppm);
+ const ppm=comparable?Math.max(0,row.ppm-previous.ppm):null;
+ const kg=comparable&&row.sig!==null&&row.sig!==undefined&&row.sig===previous.sig&&Number.isFinite(row.kg)&&Number.isFinite(previous.kg)?Math.max(0,row.kg-previous.kg):null;
+ return {...row,method:'minute-positive-v3',deltaPpm:ppm,delta:kg};
+}
 function finalizeBucket(b,previous){
  const valid=b.n>=3&&b.massN===b.n&&b.sig!==null,kg=valid?b.massSum/b.n:null;
- const legacyDelta=kg!==null&&previous&&Number.isFinite(previous.kg)&&previous.day===b.day&&previous.key+1===b.key&&previous.sig===b.sig?Math.max(0,kg-previous.kg):null;
- const modern=b.method==='reading-positive-v2';
- return {key:b.key,day:b.day,n:b.n,ppm:b.sum/b.n,kg,delta:modern?(b.massPairs?b.deltaKg: null):legacyDelta,sig:b.sig,...(modern?{method:b.method,deltaPpm:b.ppmPairs?b.deltaPpm:null,ppmPairs:b.ppmPairs,massPairs:b.massPairs}:{})};
+ return minuteDifference({key:b.key,day:b.day,n:b.n,ppm:b.sum/b.n,kg,sig:b.sig},previous);
+}
+function normalizeSeries(series){
+ let prior=null;
+ series.rows=series.rows.map(row=>{
+  const saved=row.method==='minute-positive-v3'?row:{...row,originalMethod:row.method??'promedio-minuto-v1',originalDelta:row.delta??null,originalDeltaPpm:row.deltaPpm??null};
+  const current=minuteDifference(saved,prior);prior=current;return current;
+ });
 }
 const EVENT_KEY='deltax-event-v1';
-let eventData={config:null,rows:[],bucket:null},testData={rows:[],bucket:null},storageOK=true,lastAccumReading=null;
+let eventData={config:null,rows:[],bucket:null},testData={rows:[],bucket:null},storageOK=true;
 function eventPersist(){
  try{localStorage.setItem(EVENT_KEY,JSON.stringify({...eventData,testData,room,sample,temp:$('temp').value,pressure:$('pressure').value}));storageOK=true;$('storeStatus').textContent='Guardado localmente / Saved locally'}
  catch(e){storageOK=false;$('storeStatus').textContent='No se pudo guardar. Exporta CSV antes de cerrar.'}
@@ -146,43 +157,30 @@ function flushSeries(series,now){
  series.bucket=null;return true;
 }
 function flushEvent(now){const a=flushSeries(eventData,now),b=flushSeries(testData,now);if(a||b)eventPersist();return a||b}
-function positiveStep(previous,current){
- if(!previous||previous.series!==current.series||previous.day!==current.day||current.ms<previous.ms||current.ms-previous.ms>15000)return {ppm:null,kg:null};
- const ppm=Math.max(0,current.ppm-previous.ppm);
- const kg=previous.sig===current.sig&&Number.isFinite(previous.eq)&&Number.isFinite(current.eq)?Math.max(0,(current.eq-previous.eq)*1000):null;
- return {ppm,kg};
-}
 function eventIngest(ms,ppm,eq,sig){
  flushEvent(ms);
  const event=eventSlot(ms,eventData.config),series=event?eventData:testData,slot=event??{day:0,key:Math.floor(ms/60000)};
  if(series.rows.some(r=>r.key===slot.key))return;
  if(!series.bucket)series.bucket={...slot,n:0,sum:0,massN:0,massSum:0,sig};
  const b=series.bucket;if(b.key!==slot.key)return;
- if(b.method!=='reading-positive-v2'){b.method='reading-positive-v2';b.deltaPpm=0;b.deltaKg=0;b.ppmPairs=0;b.massPairs=0;}
- const current={ms,ppm,eq,sig,series:event?'event':'test',day:slot.day};
- const d=positiveStep(lastAccumReading,current);
- if(d.ppm!==null){b.deltaPpm+=d.ppm;b.ppmPairs++}
- if(d.kg!==null){b.deltaKg+=d.kg;b.massPairs++}
- lastAccumReading=current;
  b.n++;b.sum+=ppm;if(b.sig!==sig)b.sig=null;
  if(Number.isFinite(eq)){b.massN++;b.massSum+=eq*1000;}
  eventPersist();
 }
 function eventSummary(rows){
- const modern=rows.filter(r=>r.method==='reading-positive-v2'),p=modern.filter(r=>Number.isFinite(r.deltaPpm)),k=modern.filter(r=>Number.isFinite(r.delta));
- return {minutes:rows.length,ppm:p.length?p.reduce((a,r)=>a+r.deltaPpm,0):null,kg:k.length?k.reduce((a,r)=>a+r.delta,0):null,legacy:rows.length-modern.length};
+ const p=rows.filter(r=>r.method==='minute-positive-v3'&&Number.isFinite(r.deltaPpm)),k=rows.filter(r=>r.method==='minute-positive-v3'&&Number.isFinite(r.delta));
+ return {minutes:rows.length,ppm:p.length?p.reduce((a,r)=>a+r.deltaPpm,0):null,kg:k.length?k.reduce((a,r)=>a+r.delta,0):null};
 }
-function withPending(series){return series.bucket?[...series.rows,finalizeBucket(series.bucket,series.rows.at(-1))]:series.rows;}
 function eventRender(){
  const c=eventData.config,now=Date.now(),p=c?dateAt(now,c.tz):null,slot=c?eventSlot(now,c):null;
  $('eventStatus').textContent=(!c?'Prueba actual · Registro automático':slot?'Día '+(slot.day+1)+' / 5 · Registro del evento':'Prueba actual · Fuera del horario del evento')+(!storageOK?' · Guardado no disponible':'');
- const selected=$('period').value;let subset=withPending(selected==='test'?testData:eventData);
+ const selected=$('period').value;let subset=(selected==='test'?testData:eventData).rows;
  if(selected==='today')subset=subset.filter(r=>c&&p&&r.day===(Date.parse(p.date+'T00:00:00Z')-Date.parse(c.date+'T00:00:00Z'))/86400000);
  else if(selected!=='all'&&selected!=='test')subset=subset.filter(r=>r.day===Number(selected));
  const tot=eventSummary(subset);
- $('accPpm').textContent=tot.ppm===null?'—':f(tot.ppm,0);$('accPpm').title='Suma de aumentos positivos entre lecturas; no concentración actual';$('accKg').textContent=tot.kg===null?'—':f(tot.kg,4);$('accKg').title=tot.kg===null?'Se necesitan dos lecturas consecutivas con condiciones válidas':'Suma de aumentos positivos observados; no emisiones totales';
+ $('accPpm').textContent=tot.ppm===null?'—':f(tot.ppm,0);$('accPpm').title='Suma de aumentos positivos entre promedios de minutos consecutivos; no concentración actual';$('accKg').textContent=tot.kg===null?'—':f(tot.kg,4);$('accKg').title=tot.kg===null?'Se necesitan dos minutos consecutivos cerrados con datos válidos':'Suma de aumentos positivos observados; no emisiones totales';
  $('accT').textContent=tot.kg===null?'—':f(tot.kg/1000,7);$('accT').title=$('accKg').title;
- $('eventRows').innerHTML=Array.from({length:5},(_,i)=>{const x=eventSummary(withPending(eventData).filter(r=>r.day===i));return '<tr><td>Día '+(i+1)+'</td><td>'+x.minutes+'</td><td>'+(x.ppm===null?'—':f(x.ppm,0))+'</td><td>'+ (x.kg===null?'—':f(x.kg,3))+'</td><td>'+ (x.kg===null?'—':f(x.kg/1000,6))+'</td></tr>'}).join('');
+ $('eventRows').innerHTML=Array.from({length:5},(_,i)=>{const x=eventSummary(eventData.rows.filter(r=>r.day===i));return '<tr><td>Día '+(i+1)+'</td><td>'+x.minutes+'</td><td>'+(x.ppm===null?'—':f(x.ppm,0))+'</td><td>'+ (x.kg===null?'—':f(x.kg,3))+'</td><td>'+ (x.kg===null?'—':f(x.kg/1000,6))+'</td></tr>'}).join('');
 }
 $('period').onchange=eventRender;
 $('eventSave').onclick=()=>{
@@ -196,11 +194,12 @@ $('eventExport').onclick=()=>{
  flushEvent(Date.now());
  const c=eventData.config;
  if(!c){document.body.classList.remove('exhibit');$('settings').open=true;$('storeStatus').textContent='Configura el evento antes de exportar';return;}
- const header='timestamp_utc,fecha_local,zona_horaria,dia,ppm_promedio,lecturas,masa_actual_kg,masa_actual_tco2,aumento_ppm,aumento_kg,aumento_tco2,metodo,origen';
- const rows=withPending(eventData).map(r=>[new Date(r.key*60000).toISOString(),dateAt(r.key*60000,c.tz).date,c.tz,r.day+1,r.ppm.toFixed(2),r.n,r.kg??'',r.kg===null?'':r.kg/1000,r.deltaPpm??'',r.delta??'',r.delta===null?'':r.delta/1000,r.method??'promedio-minuto-v1','USB_MH-Z1911A'].join(','));
+ const header='timestamp_utc,fecha_local,zona_horaria,dia,ppm_promedio,lecturas,masa_actual_kg,masa_actual_tco2,aumento_ppm,aumento_kg,aumento_tco2,metodo,metodo_original,aumento_ppm_original,aumento_kg_original,origen';
+ const rows=eventData.rows.map(r=>[new Date(r.key*60000).toISOString(),dateAt(r.key*60000,c.tz).date,c.tz,r.day+1,r.ppm.toFixed(2),r.n,r.kg??'',r.kg===null?'':r.kg/1000,r.deltaPpm??'',r.delta??'',r.delta===null?'':r.delta/1000,r.method??'promedio-minuto-v1',r.originalMethod??'',r.originalDeltaPpm??'',r.originalDelta??'','USB_MH-Z1911A'].join(','));
  const url=URL.createObjectURL(new Blob([[header,...rows].join('\n')],{type:'text/csv'})),a=document.createElement('a');a.href=url;a.download='DeltaX_evento_'+c.date+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 };
 try{const raw=localStorage.getItem(EVENT_KEY);if(raw){const d=JSON.parse(raw);if(Array.isArray(d.rows)){eventData={config:d.config,rows:d.rows,bucket:d.bucket};if(d.testData&&Array.isArray(d.testData.rows))testData=d.testData;if(d.room?.schema===2&&d.room.a>0&&d.room.h>0&&Number.isInteger(d.room.people)&&d.room.people>=0){room=makeRoom(d.room.a,d.room.h,d.room.people);form()}if(d.temp!==undefined)$('temp').value=d.temp;if(d.pressure!==undefined)$('pressure').value=d.pressure;}}}catch(e){storageOK=false}
+normalizeSeries(eventData);normalizeSeries(testData);
 if(eventData.config){$('eventDate').value=eventData.config.date;$('eventEnd').value=eventData.config.end;$('eventTZ').value=eventData.config.tz;}
 for(const id of ['areaEdit','heightEdit','peopleEdit'])$(id).addEventListener('change',()=>{
  const a=v('areaEdit'),h=v('heightEdit'),n=v('peopleEdit');
@@ -208,14 +207,14 @@ for(const id of ['areaEdit','heightEdit','peopleEdit'])$(id).addEventListener('c
  room=makeRoom(a,h,n);$('roomMsg').textContent='';form();eventPersist();render();
 });
 $('testExport').onclick=()=>{
- flushEvent(Date.now());const header='timestamp_utc,ppm_promedio,lecturas,co2_kg,co2_tco2,aumento_ppm,aumento_kg,aumento_tco2,metodo';
- const rows=withPending(testData).map(r=>[new Date(r.key*60000).toISOString(),r.ppm.toFixed(2),r.n,r.kg??'',r.kg===null?'':r.kg/1000,r.deltaPpm??'',r.delta??'',r.delta===null?'':r.delta/1000,r.method??'promedio-minuto-v1'].join(','));
+ flushEvent(Date.now());const header='timestamp_utc,ppm_promedio,lecturas,co2_kg,co2_tco2,aumento_ppm,aumento_kg,aumento_tco2,metodo,metodo_original,aumento_ppm_original,aumento_kg_original';
+ const rows=testData.rows.map(r=>[new Date(r.key*60000).toISOString(),r.ppm.toFixed(2),r.n,r.kg??'',r.kg===null?'':r.kg/1000,r.deltaPpm??'',r.delta??'',r.delta===null?'':r.delta/1000,r.method??'promedio-minuto-v1',r.originalMethod??'',r.originalDeltaPpm??'',r.originalDelta??''].join(','));
  const url=URL.createObjectURL(new Blob([[header,...rows].join('\n')],{type:'text/csv'})),a=document.createElement('a');a.href=url;a.download='DeltaX_prueba.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 };
 $('period').value=eventSlot(Date.now(),eventData.config)?'all':'test';
 for(const id of ['temp','pressure'])$(id).addEventListener('change',eventPersist);
 const originalRender=render;render=function(){originalRender();eventRender()};
-flushEvent(Date.now());render();
+flushEvent(Date.now());eventPersist();render();
 setInterval(()=>{flushEvent(Date.now());eventRender()},1000);
 
 </script></html>
