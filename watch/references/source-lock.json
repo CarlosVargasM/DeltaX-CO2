@@ -1,0 +1,36 @@
+{
+  "date": "2026-12-09",
+  "sources": [
+    {
+      "name": "Mosaic Link",
+      "repo": "https://github.com/toonvank/mosaic-link-android",
+      "revision": "de68600c129ec018af9715268890b09fdb2ac539",
+      "archive": "https://github.com/toonvank/mosaic-link-android/archive/de68600c129ec018af9715268890b09fdb2ac539.zip",
+      "savedFiles": 29,
+      "totalFiles": 30,
+      "excluded": "app/src/main/jniLibs/armeabi-v7a/libezip.so (vendor binary; redistribution license not verified)"
+    },
+    {
+      "name": "Wearfit BLE",
+      "repo": "https://github.com/milcorix/wearfit-pro-ble",
+      "revision": "ef8de2ebfbbe171c0ec8027446b41d20c59333d6",
+      "savedFiles": 7,
+      "totalFiles": 7
+    },
+    {
+      "name": "SiFli SDK",
+      "repo": "https://github.com/OpenSiFli/SiFli-SDK",
+      "revision": "a947792688465343d4abf2528d3962caec9d5969",
+      "archive": "https://github.com/OpenSiFli/SiFli-SDK/archive/a947792688465343d4abf2528d3962caec9d5969.zip",
+      "backupWorkflow": "https://github.com/CarlosVargasM/DeltaX-CO2/actions/runs/48448516015",
+      "note": "Workflow produces source snapshot artifact retained for up to 90 days; not yet confirmed complete; no submodule or external binary dependencies are implied."
+    },
+    {
+      "name": "OpenEZIP",
+      "repo": "https://github.com/xeossys/OpenEZIP",
+      "revision": "737f5fb346553ed743238d4f2a3ea0048e472db3",
+      "archive": "https://github.com/xeossys/OpenEZIP/archive/737f5fb346553ed743238d4f2a3ea0048e472db3.zip",
+      "note": "Documentation saved. No license file found in pinned tree, so complete source not republished in public DeltaX repo."
+    }
+  ]
+}
