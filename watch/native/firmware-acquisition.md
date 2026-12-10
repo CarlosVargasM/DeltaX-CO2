@@ -1,0 +1,6 @@
+# Firmware acquisition — HK8 PRO MAX (10.02)
+Public search for TG0719-10, WF_V1 and firmware 10.02 did not yield a verified download.
+Evidence: https://github.com/milcorix/wearfit-pro-ble/blob/master/PROTOCOL.md (different model, protocol interpretation tentative); https://wearfit.app/statement-on-wearfit-pro-and-privacy/ (manufacturer supplies firmware); https://wiki.sifli.com/en/faq/tools/sifli.html (UART memory dump for specified 52x/56x platforms, not demonstrated for actual HK8); https://medium.com/@pepepoopoka/how-i-hacked-custom-watchfaces-onto-a-40-apple-watch-ultra-clone-and-bricked-it-three-times-ffbbb779fc06 (native modules and SiFli transport on different firmware 2.09).
+Official support listing: https://play.google.com/store/apps/details?id=com.wakeup.howear ; developer.wakeup@gmail.com.
+Manufacturer listing: https://fccid.io/2BA2A-HKONE/User-Manual/User-manual-6515276 .
+Next: request exact factory image and SHA256, board/SoC identification, partition map, native application ABI and supported installation tools, recovery procedure, and custom BLE service documentation. OTA packages may be incremental or signed and are not automatically complete backups. Do not upload a raw device backup publicly. No support request has been sent.
