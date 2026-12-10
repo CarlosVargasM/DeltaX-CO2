@@ -1,0 +1,36 @@
+name: Compile DeltaX Watch ARM core
+on:
+  push:
+    branches: [deltax-co2-watch]
+    paths: ['.github/workflows/watch-arm-build.yml', 'watch/native/dx_watch_core.c']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  arm:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test exact source and cross compile Cortex-M33
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p output/freestanding
+          cp watch/native/dx_watch_core.c output/
+          cd output
+          cc -std=c11 -Wall -Wextra -Werror -DDX_SELF_TEST dx_watch_core.c -o /tmp/dx-test
+          /tmp/dx-test | tee host-test.txt
+          printf '#include <stddef.h>\nvoid *memset(void *, int, size_t);\n' > freestanding/string.h
+          printf '#include <stddef.h>\nvoid *memset(void *p,int c,size_t n){volatile unsigned char *q=p;while(n--)*q++=(unsigned char)c;return p;}\n' > freestanding/memory.c
+          flags=(--target=arm-none-eabi -mcpu=cortex-m33 -mthumb -mfloat-abi=hard -mfpu=fpv5-sp-d16 -ffreestanding -fPIC -fno-builtin -Os)
+          clang "${flags[@]}" -Wall -Wextra -Werror -I freestanding -c dx_watch_core.c -o dx_watch_core.arm.o
+          clang "${flags[@]}" -c freestanding/memory.c -o memory.arm.o
+          ld.lld -m armelf -shared --no-undefined --hash-style=sysv -o dx_watch_core.arm.so dx_watch_core.arm.o memory.arm.o
+          readelf -h -A -Ws dx_watch_core.arm.so > elf-verification.txt
+          sha256sum dx_watch_core.arm.so dx_watch_core.c > SHA256SUMS
+          printf '%s\n' 'Compiled Cortex-M33 core only. NOT an installable HK8 application. Actual loader ABI, app registration, hardware BLE and display not verified. Do not flash.' > README.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DeltaX-Watch-ARM-core-not-installable
+          path: output/
+          if-no-files-found: error
