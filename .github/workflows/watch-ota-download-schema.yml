@@ -1,0 +1,51 @@
+name: Download HK8 using recovered OTA schema
+on:
+  push:
+    branches: [deltax-co2-watch]
+    paths: ['.github/workflows/watch-ota-download-schema.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  download:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Query OTA and validate actual firmware files
+        run: |
+          mkdir -p /tmp/hk8
+          python3 - <<'PY'
+          import urllib.request, urllib.parse, json, zipfile, io, pathlib, hashlib
+          endpoint='https://howear.iwhop.com/howearapi/sys/firmwaresiche/update?locale=en&otaFlag=1'
+          def urls(v):
+              if isinstance(v,str) and v.startswith(('https://','http://')): yield v
+              elif isinstance(v,dict):
+                  for x in v.values(): yield from urls(x)
+              elif isinstance(v,list):
+                  for x in v: yield from urls(x)
+          for code,version in [('6167','2.08'),('6167','2.09'),('35613','10.02')]:
+              body={'code':code,'version':version,'bluetoothName':'HK8 PRO MAX','mac':'02:00:00:00:00:01'}
+              try:
+                  req=urllib.request.Request(endpoint,data=json.dumps(body).encode(),headers={'Content-Type':'application/json','Accept':'application/json','User-Agent':'okhttp/4.9.3'})
+                  with urllib.request.urlopen(req,timeout=20) as r: response=json.load(r)
+                  print('Model',code,'version',version,'response',response.get('code'),response.get('msg'),'data present',bool(response.get('data')))
+                  for url in urls(response.get('data')):
+                      if not url.startswith('https://'): continue
+                      with urllib.request.urlopen(url,timeout=40) as r: data=r.read(32_000_000)
+                      if not zipfile.is_zipfile(io.BytesIO(data)): continue
+                      with zipfile.ZipFile(io.BytesIO(data)) as z:
+                          names={pathlib.PurePosixPath(n).name for n in z.namelist()}
+                          print('ZIP entries',sorted(names))
+                          if not {'ctrl_packet.bin','outapp.bin'} <= names or z.testzip(): continue
+                      pathlib.Path('/tmp/hk8/HK8-reference.zip').write_bytes(data)
+                      print('Verified archive',len(data),hashlib.sha256(data).hexdigest())
+                      raise SystemExit(0)
+              except Exception as e: print(type(e).__name__,str(e))
+          raise SystemExit('No firmware obtained')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HK8-firmware-reference-not-for-flashing
+          path: /tmp/hk8/HK8-reference.zip
+          if-no-files-found: error
+          retention-days: 90
