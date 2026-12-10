@@ -23,7 +23,14 @@
       "revision": "a947792688465343d4abf2528d3962caec9d5969",
       "archive": "https://github.com/OpenSiFli/SiFli-SDK/archive/a947792688465343d4abf2528d3962caec9d5969.zip",
       "backupWorkflow": "https://github.com/CarlosVargasM/DeltaX-CO2/actions/runs/48448516015",
-      "note": "Workflow produces source snapshot artifact retained for up to 90 days; not yet confirmed complete; no submodule or external binary dependencies are implied."
+      "note": "Workflow completed successfully. Pinned source snapshot saved as artifact; temporary retention only. Does not include unbundled dependencies or submodule checkout.",
+      "artifact": {
+        "id": 16354313706,
+        "sizeBytes": 868973791,
+        "digest": "sha256:913bf7338811ad800f5842735fe91ffc2c5dfae0dc7199b46abdae62740f6788",
+        "expiresAt": "2027-03-10T01:27:22Z",
+        "url": "https://github.com/CarlosVargasM/DeltaX-CO2/actions/runs/48448516015/artifacts/16354313706"
+      }
     },
     {
       "name": "OpenEZIP",
