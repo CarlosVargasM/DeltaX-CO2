@@ -1,0 +1,82 @@
+name: Extract actual OTA schema
+on:
+  push:
+    branches: [deltax-co2-watch]
+    paths: ['.github/workflows/watch-ota-schema.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Read exact OTA request structure
+        run: |
+          set -euo pipefail
+          cd /tmp
+          for url in 'https://d.apkpure.net/b/XAPK/com.wakeup.howear?version=latest' 'https://d.apkpure.com/b/XAPK/com.wakeup.howear?version=latest' 'https://d.apkpure.net/b/APK/com.wakeup.howear?version=latest'; do
+            if curl -fL --max-time 90 -A 'Mozilla/5.0' "$url" -o companion.zip && unzip -tq companion.zip >/dev/null; then break; fi
+            rm -f companion.zip
+          done
+          python3 -m pip install --quiet androguard
+          python3 - <<'PY'
+          import zipfile,io
+          from androguard.core.dex import DEX
+          from loguru import logger
+          logger.remove()
+          with zipfile.ZipFile('companion.zip') as z:
+              if 'AndroidManifest.xml' in z.namelist():
+                  data=open('companion.zip','rb').read()
+              else:
+                  data=z.read(next(n for n in z.namelist() if n.rsplit('/',1)[-1] in ('com.wakeup.howear.apk','base.apk')))
+          with zipfile.ZipFile(io.BytesIO(data)) as z:
+              for n in z.namelist():
+                  if not (n.startswith('classes') and n.endswith('.dex')): continue
+                  d=DEX(z.read(n))
+                  for c in d.get_classes():
+                      name=c.get_name()
+                      if name.endswith('BasicRequest$UpdateSiche;'):
+                          print('SCHEMA',name)
+                          for f in c.get_fields(): print('PARAM',f.get_name(),f.get_descriptor())
+                          for m in c.get_methods():
+                              if m.get_name()=='<init>' and m.get_code():
+                                  print('CONSTRUCTOR',m.get_descriptor())
+                                  for i in m.get_instructions(): print(i.get_name(),i.get_output())
+                      if name.endswith('/DeviceService;'):
+                          print('API',name)
+                          for m in c.get_methods():
+                              if m.get_name() in ('sicheDeviceUpdate','hsDeviceUpdate'):
+                                  print('API METHOD',m.get_name(),m.get_descriptor(),m.get_method_idx())
+                          try:
+                              ad=c.annotations_directory_item
+                              for a in ad.get_method_annotations():
+                                  m=d.CM.get_method(a.get_method_idx())
+                                  if m[1] not in ('sicheDeviceUpdate','hsDeviceUpdate'): continue
+                                  aset=d.CM.get_obj_by_offset(a.get_annotations_off())
+                                  print('METHOD ANNOTATIONS',m)
+                                  for item in aset.get_annotation_off_item():
+                                      ann=d.CM.get_obj_by_offset(item.get_annotation_off()).get_annotation()
+                                      print(d.CM.get_type(ann.get_type_idx()))
+                                      for e in ann.get_elements(): print(d.CM.get_string(e.get_name_idx()),e.get_value().get_value())
+                              for a in ad.get_parameter_annotations():
+                                  m=d.CM.get_method(a.get_method_idx())
+                                  if m[1] not in ('sicheDeviceUpdate','hsDeviceUpdate'): continue
+                                  refs=d.CM.get_obj_by_offset(a.get_annotations_off())
+                                  print('PARAM ANNOTATIONS',m)
+                                  for ref in refs.get_list():
+                                      aset=d.CM.get_obj_by_offset(ref.get_annotations_off())
+                                      if not aset: continue
+                                      for item in aset.get_annotation_off_item():
+                                          ann=d.CM.get_obj_by_offset(item.get_annotation_off()).get_annotation()
+                                          print(d.CM.get_type(ann.get_type_idx()))
+                                          for e in ann.get_elements(): print(d.CM.get_string(e.get_name_idx()),e.get_value().get_value())
+                          except Exception as e: print('annotation parsing:',repr(e))
+                      if ('ViewModel' in name or 'Update' in name) and name.startswith('Lcom/wakeup/'):
+                          for m in c.get_methods():
+                              if not m.get_code(): continue
+                              ins=list(m.get_instructions())
+                              if any('BasicRequest$UpdateSiche;-><init>' in i.get_output() for i in ins):
+                                  print('CALLER',name,m.get_name(),m.get_descriptor())
+                                  for i in ins: print(i.get_name(),i.get_output())
+          PY
