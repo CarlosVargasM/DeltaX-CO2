@@ -1,0 +1,45 @@
+name: Retrieve HK8 firmware reference
+on:
+  push:
+    branches: [deltax-co2-watch]
+    paths: ['.github/workflows/watch-firmware-fetch.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  retrieve:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Query vendor and retrieve verified ZIP if returned
+        run: |
+          mkdir -p /tmp/hk8
+          python3 - <<'PY'
+          import urllib.request, json, zipfile, io, pathlib, hashlib, re
+          endpoint='https://howear.iwhop.com/howearapi/sys/firmwaresiche/update'
+          variants=[{'otaFlag':1,'equipmentCode':'6167','version':'2.09'}, {'otaFlag':1,'equipmentCode':'6167','firmwareVersion':'2.09'}]
+          for payload in variants:
+              try:
+                  req=urllib.request.Request(endpoint,data=json.dumps(payload).encode(),headers={'Content-Type':'application/json','User-Agent':'WearfitPro firmware reference retrieval'})
+                  with urllib.request.urlopen(req,timeout=20) as r: raw=r.read(2_000_000)
+                  print('Response:',raw[:500].decode(errors='replace'))
+                  for url in re.findall(r'https?://[^"\\s<>]+',raw.decode(errors='replace')):
+                      if not url.lower().startswith('https://'): continue
+                      with urllib.request.urlopen(url,timeout=30) as r: data=r.read(32_000_000)
+                      if not zipfile.is_zipfile(io.BytesIO(data)): continue
+                      with zipfile.ZipFile(io.BytesIO(data)) as z:
+                          names={pathlib.PurePosixPath(n).name for n in z.namelist()}
+                          if not {'ctrl_packet.bin','outapp.bin'} <= names: continue
+                          if z.testzip() is not None: continue
+                      pathlib.Path('/tmp/hk8/HK8-reference.zip').write_bytes(data)
+                      print('ZIP bytes',len(data),'SHA256',hashlib.sha256(data).hexdigest())
+                      raise SystemExit(0)
+              except Exception as e: print(type(e).__name__,str(e))
+          raise SystemExit('No valid firmware ZIP returned; request fields are provisional.')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HK8-firmware-reference-not-for-flashing
+          path: /tmp/hk8/HK8-reference.zip
+          if-no-files-found: error
+          retention-days: 90
