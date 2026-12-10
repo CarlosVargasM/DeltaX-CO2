@@ -1,0 +1,30 @@
+name: Backup SiFli SDK reference snapshot
+on:
+  push:
+    branches: [deltax-co2-watch]
+    paths: ['.github/workflows/watch-reference-backup.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Download pinned SDK snapshot
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p archive
+          curl --fail --location --retry 3 --output archive/SiFli-SDK-a947792688465343d4abf2528d3962caec9d5969.tar.gz https://codeload.github.com/OpenSiFli/SiFli-SDK/tar.gz/a947792688465343d4abf2528d3962caec9d5969
+          tar -tzf archive/SiFli-SDK-*.tar.gz > archive/SiFli-SDK-files.txt
+          cd archive
+          sha256sum SiFli-SDK-*.tar.gz > SHA256SUMS
+      - name: Store snapshot
+        uses: actions/upload-artifact@v4
+        with:
+          name: SiFli-SDK-source-a9477926
+          path: archive/
+          retention-days: 90
+          compression-level: 0
+          if-no-files-found: error
