@@ -1,0 +1,61 @@
+name: Inspect Wearfit OTA request
+on:
+  push:
+    branches: [deltax-co2-watch]
+    paths: ['.github/workflows/watch-ota-request-inspect.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Download public companion package for offline inspection
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/ota-inspect
+          cd /tmp/ota-inspect
+          for url in 'https://d.apkpure.net/b/XAPK/com.wakeup.howear?version=latest' 'https://d.apkpure.com/b/XAPK/com.wakeup.howear?version=latest' 'https://d.apkpure.net/b/APK/com.wakeup.howear?version=latest'; do
+            if curl -fL --retry 0 --max-time 90 -A 'Mozilla/5.0' "$url" -o companion.zip && unzip -tq companion.zip >/dev/null; then break; fi
+            rm -f companion.zip
+          done
+          test -f companion.zip
+          unzip -l companion.zip | head -30 || true
+          python3 - <<'PY'
+          import zipfile,pathlib
+          with zipfile.ZipFile('companion.zip') as z:
+              if 'AndroidManifest.xml' in z.namelist():
+                  pathlib.Path('base.apk').write_bytes(pathlib.Path('companion.zip').read_bytes())
+              else:
+                  candidates=[n for n in z.namelist() if n.endswith('.apk') and pathlib.PurePosixPath(n).name in ('com.wakeup.howear.apk','base.apk')]
+                  assert candidates, 'Base APK missing'
+                  pathlib.Path('base.apk').write_bytes(z.read(candidates[0]))
+          PY
+      - name: Locate OTA endpoint in bytecode
+        run: |
+          set -euo pipefail
+          cd /tmp/ota-inspect
+          python3 -m pip install --quiet androguard
+          python3 - <<'PY'
+          import zipfile
+          from androguard.core.dex import DEX
+          from loguru import logger
+          logger.remove()
+          with zipfile.ZipFile('base.apk') as z:
+              for n in z.namelist():
+                  if not (n.startswith('classes') and n.endswith('.dex')): continue
+                  d=DEX(z.read(n))
+                  for c in d.get_classes():
+                      for m in c.get_methods():
+                          if not m.get_code(): continue
+                          ins=list(m.get_instructions())
+                          if any('firmwaresiche' in i.get_output().lower() or 'otaflag' in i.get_output().lower() for i in ins):
+                              print('METHOD',c.get_name(),m.get_name(),m.get_descriptor())
+                              for i in ins:
+                                  if i.get_name().startswith(('const-string','invoke','iput','iget')):
+                                      print(i.get_name(),i.get_output())
+                      for a in c.get_fields():
+                          if 'otaflag' in a.get_name().lower(): print('FIELD',c.get_name(),a.get_name(),a.get_descriptor())
+          PY
