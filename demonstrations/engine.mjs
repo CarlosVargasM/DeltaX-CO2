@@ -1,0 +1,1 @@
+export function concentration(t,volume,people,ach,initial=420,outside=420,emission=.018){const source=1e6*people*emission/volume;if(ach===0)return initial+source*t;const equilibrium=outside+source/ach;return equilibrium+(initial-equilibrium)*Math.exp(-ach*t)}

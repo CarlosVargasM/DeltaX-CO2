@@ -1,0 +1,1 @@
+import {concentration} from './engine.mjs';import assert from 'node:assert/strict';assert.equal(concentration(0,100,10,2),420);assert.equal(concentration(1,100,10,0),2220);assert.ok(concentration(1,100,10,2)<2220);
